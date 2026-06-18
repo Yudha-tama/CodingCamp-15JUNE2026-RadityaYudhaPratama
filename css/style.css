@@ -1,0 +1,232 @@
+/* ==========================================================================
+   1. Theme Variables - Light Acrylic Glassmorphism Edition
+   ========================================================================== */
+:root {
+  /* Background abu-abu satin ultra-clean (sangat dekat ke putih) */
+  --color-bg-base:     #f3f5f9; 
+  
+  /* Kombinasi kaca akrilik transparan murni */
+  --color-surface:     rgba(255, 255, 255, 0.45); 
+  --color-surface-alt: rgba(255, 255, 255, 0.65);
+  --color-border:      rgba(255, 255, 255, 0.6); /* Border putih tegas untuk efek ketebalan kaca */
+  
+  /* Tipografi premium (Slate Dark, bukan hitam pekat agar clean) */
+  --color-text:        #2d323e;
+  --color-text-muted:  #697080;
+  
+  /* Aksen Warna */
+  --color-accent:      #4a6cf7; /* Biru premium modern */
+  --color-accent-text: #ffffff;
+  --color-danger:      #ff4d4f;
+  --radius:            20px; /* Sudut melengkung halus khas akrilik modern */
+  --gap:               1.5rem;
+}
+
+/* ==========================================================================
+   2. Base Reset & Premium Mesh Gradient Background
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--color-text);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* KREASI BACKGROUND: Mesh Gradient Lembut (Putih-Abu Terang dengan kedalaman dimensi) */
+  background: 
+    radial-gradient(at 0% 0%, #ffffff 0px, transparent 50%),
+    radial-gradient(at 100% 0%, #e4e9f3 0px, transparent 50%),
+    radial-gradient(at 100% 100%, #ffffff 0px, transparent 50%),
+    radial-gradient(at 0% 100%, #e9edf5 0px, transparent 50%),
+    var(--color-bg-base);
+  background-attachment: fixed;
+}
+
+/* ==========================================================================
+   3. Responsive Layout Grid
+   ========================================================================== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "greeting"
+    "timer"
+    "tasks"
+    "links";
+  gap: var(--gap);
+  padding: var(--gap);
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+@media (min-width: 769px) {
+  .dashboard-grid {
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-areas:
+      "greeting greeting"
+      "timer    tasks"
+      "links    tasks";
+  }
+}
+
+/* ==========================================================================
+   4. Real Acrylic / Glassmorphism Windows Card
+   ========================================================================== */
+.widget {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  
+  /* Efek Pembiasan Kaca Tebal & Highlight Refleksi Atas (Inset Shadow) */
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 
+    inset 0 1.5px 0px 0px rgba(255, 255, 255, 0.7), /* Pantulan kilauan cahaya di ujung atas kaca */
+    0 10px 30px -10px rgba(159, 172, 194, 0.4);    /* Bayangan lembut di bawah kaca */
+    
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.widget h2 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0 0 1.25rem 0;
+}
+
+#greeting-widget { grid-area: greeting; text-align: center; }
+#timer-widget    { grid-area: timer; text-align: center; }
+#task-widget     { grid-area: tasks; }
+#links-widget    { grid-area: links; }
+
+/* ==========================================================================
+   5. Form Inputs & Interactive Components
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.3rem;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: 0 4px 12px rgba(74, 108, 247, 0.2);
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(74, 108, 247, 0.35);
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+  color: var(--color-text);
+  backdrop-filter: blur(5px);
+  transition: all 0.2s ease;
+}
+
+input[type="text"]:focus {
+  border-color: var(--color-accent);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+  outline: none;
+}
+
+/* ==========================================================================
+   6. Widget Custom Stylings
+   ========================================================================== */
+/* Greeting Content */
+#greeting-time { font-size: 3.5rem; font-weight: 300; margin: 0; color: var(--color-accent); letter-spacing: -0.02em; }
+#greeting-date { font-size: 0.95rem; color: var(--color-text-muted); font-weight: 500; margin: 0.3rem 0 0.6rem; }
+#greeting-message { font-size: 1.6rem; font-weight: 700; margin: 0; color: var(--color-text); }
+
+/* Focus Timer Content */
+#timer-display { font-size: 4.5rem; font-family: monospace; font-weight: 700; color: var(--color-text); margin: 0.5rem 0 1.5rem; letter-spacing: -0.03em; }
+.timer-controls { display: flex; gap: 0.6rem; justify-content: center; }
+#timer-notification { display: none; background: #2ed573; color: white; padding: 0.6rem; border-radius: 10px; margin-bottom: 1.2rem; font-weight: 600; font-size: 0.9rem; }
+
+/* To-Do List Content */
+.task-input-row, .link-input-row { display: flex; gap: 0.6rem; margin-bottom: 1.25rem; }
+#task-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.task-item { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  background: rgba(255, 255, 255, 0.35); 
+  padding: 0.75rem 0.9rem; 
+  border-radius: 10px; 
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.task-item-left { display: flex; align-items: center; gap: 0.75rem; }
+.task-checkbox { 
+  width: 1.2rem; 
+  height: 1.2rem; 
+  cursor: pointer; 
+  accent-color: var(--color-accent); 
+}
+.task-text { font-size: 0.95rem; font-weight: 500; }
+.task-text.completed { text-decoration: line-through; color: var(--color-text-muted); opacity: 0.6; }
+.task-item-actions { display: flex; gap: 0.4rem; }
+.btn-task { padding: 0.4rem 0.75rem; font-size: 0.75rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; transition: opacity 0.2s; }
+.btn-task:hover { opacity: 0.85; }
+.btn-edit { background: #ffa801; color: white; }
+.btn-delete { background: var(--color-danger); color: white; }
+
+/* Quick Links Content */
+#links-container { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.link-item { 
+  display: inline-flex; 
+  align-items: center; 
+  background: rgba(255, 255, 255, 0.5); 
+  border: 1px solid var(--color-border);
+  border-radius: 10px; 
+  overflow: hidden; 
+  box-shadow: 0 4px 12px rgba(159, 172, 194, 0.15);
+  transition: all 0.2s ease;
+}
+.link-item:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.8);
+}
+.link-btn { color: var(--color-text); text-decoration: none; padding: 0.6rem 0.9rem; font-size: 0.85rem; font-weight: 600; }
+.btn-delete-link { 
+  background: rgba(0, 0, 0, 0.04); 
+  border: none; 
+  border-left: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--color-text-muted); 
+  padding: 0.6rem 0.75rem; 
+  cursor: pointer; 
+  font-size: 1rem; 
+  transition: all 0.2s; 
+}
+.btn-delete-link:hover { background: var(--color-danger); color: white; }
+
+/* Error Utilities */
+#task-error, #link-error { color: var(--color-danger); font-size: 0.8rem; font-weight: 500; display: block; margin-bottom: 0.6rem; }
