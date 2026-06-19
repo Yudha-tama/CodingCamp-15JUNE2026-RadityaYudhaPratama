@@ -1,5 +1,5 @@
 /*
- * app.js — Life Dashboard (ReVou Version)
+ * app.js — Life Dashboard (ReVou Fully Loaded Edition)
  */
 
 // =============================================================================
@@ -8,7 +8,10 @@
 const StorageModule = (function () {
   const KEYS = {
     TASKS: "life_dashboard_tasks",
-    LINKS: "life_dashboard_links"
+    LINKS: "life_dashboard_links",
+    THEME: "life_dashboard_theme",
+    USERNAME: "life_dashboard_username",
+    TIMER_MINS: "life_dashboard_timer_mins"
   };
 
   function save(key, data) {
@@ -36,7 +39,30 @@ const StorageModule = (function () {
 })();
 
 // =============================================================================
-// GreetingModule — Time, Date & Greeting logic
+// ThemeModule — Light & Dark Mode Toggle Handler
+// =============================================================================
+const ThemeModule = (function () {
+  function init() {
+    const toggleBtn = document.getElementById('theme-toggle');
+    const savedTheme = StorageModule.load(StorageModule.KEYS.THEME) || 'light';
+    
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-theme');
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function() {
+        document.body.classList.toggle('dark-theme');
+        const theme = document.body.classList.contains('dark-theme') ? 'dark' : 'light';
+        StorageModule.save(StorageModule.KEYS.THEME, theme);
+      });
+    }
+  }
+  return { init };
+})();
+
+// =============================================================================
+// GreetingModule — Time, Date & Personalized Greeting logic
 // =============================================================================
 const GreetingModule = (function () {
   function formatTime(date) {
@@ -63,6 +89,17 @@ const GreetingModule = (function () {
     const timeEl = document.getElementById('greeting-time');
     const dateEl = document.getElementById('greeting-date');
     const msgEl  = document.getElementById('greeting-message');
+    const nameInput = document.getElementById('username-input');
+
+    // Load custom username from Local Storage
+    if (nameInput) {
+      const savedName = StorageModule.load(StorageModule.KEYS.USERNAME) || '';
+      nameInput.value = savedName;
+      
+      nameInput.addEventListener('input', function() {
+        StorageModule.save(StorageModule.KEYS.USERNAME, nameInput.value);
+      });
+    }
 
     function tick() {
       const now = new Date();
@@ -78,11 +115,11 @@ const GreetingModule = (function () {
 })();
 
 // =============================================================================
-// TimerModule — Pomodoro State Machine + Sound Alert
+// TimerModule — Customizable Pomodoro State Machine
 // =============================================================================
 const TimerModule = (function () {
-  var state = { remaining: 1500, status: 'idle', intervalId: null };
-  var displayEl, notificationEl, btnStart, btnStop, btnReset;
+  var state = { remaining: 1500, status: 'idle', intervalId: null, defaultMinutes: 25 };
+  var displayEl, notificationEl, btnStart, btnStop, btnReset, minsInput;
 
   function formatTime(seconds) {
     var minutes = Math.floor(seconds / 60);
@@ -95,6 +132,7 @@ const TimerModule = (function () {
     if (notificationEl) notificationEl.style.display = 'none';
     if (btnStart)       btnStart.disabled  = (state.status === 'running');
     if (btnStop)        btnStop.disabled   = (state.status !== 'running');
+    if (minsInput)      minsInput.disabled = (state.status === 'running');
   }
 
   function onComplete() {
@@ -136,7 +174,6 @@ const TimerModule = (function () {
     updateDisplay();
   }
 
-  // Melengkapi fungsi pause/stop yang benar
   function stop() {
     if (state.status !== 'running') return;
     clearInterval(state.intervalId);
@@ -148,7 +185,7 @@ const TimerModule = (function () {
   function reset() {
     clearInterval(state.intervalId);
     state.intervalId = null;
-    state.remaining = 1500;
+    state.remaining = state.defaultMinutes * 60;
     state.status = 'idle';
     updateDisplay();
   }
@@ -159,7 +196,33 @@ const TimerModule = (function () {
     btnStart       = document.getElementById('btn-start');
     btnStop        = document.getElementById('btn-stop');
     btnReset       = document.getElementById('btn-reset');
-    
+    minsInput      = document.getElementById('timer-custom-minutes');
+
+    // Load saved pomodoro duration
+    const savedMins = StorageModule.load(StorageModule.KEYS.TIMER_MINS);
+    if (savedMins) {
+      state.defaultMinutes = parseInt(savedMins, 10);
+    }
+
+    if (minsInput) {
+      minsInput.value = state.defaultMinutes;
+      minsInput.addEventListener('change', function() {
+        let val = parseInt(minsInput.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 180) val = 180;
+        minsInput.value = val;
+        state.defaultMinutes = val;
+        StorageModule.save(StorageModule.KEYS.TIMER_MINS, val);
+        
+        if (state.status === 'idle' || state.status === 'paused') {
+          state.remaining = val * 60;
+          updateDisplay();
+        }
+      });
+    }
+
+    state.remaining = state.defaultMinutes * 60;
+
     if (btnStart) btnStart.addEventListener('click', start);
     if (btnStop)  btnStop.addEventListener('click', stop);
     if (btnReset) btnReset.addEventListener('click', reset);
@@ -170,7 +233,7 @@ const TimerModule = (function () {
 })();
 
 // =============================================================================
-// TaskModule — Full To-Do CRUD (Fungsi Render Lengkap)
+// TaskModule — Full To-Do CRUD
 // =============================================================================
 const TaskModule = (function () {
   var tasks = [];
@@ -402,9 +465,10 @@ const LinkModule = (function () {
 })();
 
 // =============================================================================
-// MAIN INITIALIZER (Menghubungkan Semua Modul Saat Aplikasi Dimuat)
+// MAIN INITIALIZER
 // =============================================================================
 document.addEventListener('DOMContentLoaded', function () {
+  ThemeModule.init();
   GreetingModule.init();
   TimerModule.init();
   TaskModule.init();

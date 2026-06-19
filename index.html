@@ -9,17 +9,29 @@
   <body>
     <main class="dashboard-grid">
 
+      <!-- Top Bar untuk Mode Tema -->
+      <div class="top-bar">
+        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle theme">🌓 Switch Theme</button>
+      </div>
+
       <!-- Greeting Widget -->
       <section id="greeting-widget" class="widget">
         <h2>Greeting</h2>
         <p id="greeting-time"></p>
         <p id="greeting-date"></p>
-        <p id="greeting-message" role="status"></p>
+        <div class="greeting-text-row">
+          <span id="greeting-message" role="status"></span>, 
+          <input id="username-input" type="text" placeholder="your name..." maxlength="15" aria-label="Username input" />
+        </div>
       </section>
 
       <!-- Focus Timer Widget -->
       <section id="timer-widget" class="widget">
         <h2>Focus Timer</h2>
+        <div class="timer-settings-row">
+          <label for="timer-custom-minutes">Duration (min): </label>
+          <input id="timer-custom-minutes" type="number" min="1" max="180" value="25" aria-label="Custom timer minutes" />
+        </div>
         <p id="timer-display">25:00</p>
         <p id="timer-notification" role="status" aria-live="polite">Session complete!</p>
         <div class="timer-controls">
